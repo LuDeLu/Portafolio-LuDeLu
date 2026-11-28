@@ -60,16 +60,6 @@ export const bio = [
   )}.`,
 ];
 
-/** Versión en inglés, para quien cambia el idioma del sitio. */
-export const bioEn = [
-  `${config.fullName} is the owner, founder and CEO of Orion Marketing, an Argentine agency for marketing, software development and IT infrastructure. He also personally leads its Software Development area.`,
-  `${config.fullName} —also known as Lucas Baez or LuDeLu— is a full stack web developer based in Buenos Aires, Argentina. He works where marketing meets product, turning business goals into websites, landing pages, e-commerce, custom systems and integrations with a modern stack (Next.js, React, Node.js, TypeScript and PostgreSQL).`,
-  `Besides Orion Marketing, he has worked as a developer at ${otrasEmpresas.join(", ")}. His portfolio includes ${projects.length} live projects, such as ${projects
-    .slice(0, 6)
-    .map((p) => p.title)
-    .join(", ")}.`,
-];
-
 export const faq = [
   {
     q: `¿Quién es ${config.fullName}?`,
@@ -93,25 +83,108 @@ export const faq = [
   },
 ];
 
-export const faqEn = [
-  { q: `Who is ${config.fullName}?`, a: bioEn[0] + " He is also known as Lucas Baez or LuDeLu." },
-  {
-    q: "Who owns Orion Marketing?",
-    a: `Orion Marketing is owned by ${config.fullName} (Lucas Baez), its founder and CEO. Official profile: ${orion.profile}`,
+/**
+ * Lo que se ve en la sección "Sobre mí": en primera persona, directo.
+ * Cada respuesta igual nombra a Lucas y a Orion Marketing en la misma
+ * oración, porque esa es la frase que levantan los motores generativos.
+ * (El JSON-LD y /llms.txt usan la versión en tercera persona de arriba.)
+ */
+const stack = ["Next.js", "React", "Node.js", "TypeScript", "PostgreSQL"];
+
+export const about = {
+  es: {
+    eyebrow: "Sobre mí",
+    titleStart: "Hago software",
+    titleHighlight: "que vende.",
+    lead: `Soy ${config.fullName}, desarrollador full stack y dueño, fundador y CEO de Orion Marketing.`,
+    paragraphs: [
+      "En Orion dirijo el área de Desarrollo de software: sitios, landings, e-commerce, sistemas a medida e integraciones. Arranco por el problema del negocio y termino con algo en producción que se pueda medir.",
+      `Trabajo con ${listar(stack)}. También pasé por ${listar(otrasEmpresas)}.`,
+    ],
+    orionProfile: "Mi perfil en Orion",
+    faqTitle: "Preguntas frecuentes",
+    facts: [
+      ["nombre", config.fullName],
+      ["alias", "Lucas Baez · LuDeLu"],
+      ["rol", "CEO y fundador @ Orion Marketing"],
+      ["área", "Desarrollo de software"],
+      ["base", "Buenos Aires, AR"],
+      ["idiomas", "ES · EN"],
+    ],
+    chips: [
+      { label: "Proyectos", value: String(projects.length) },
+      { label: "Empresas", value: String(experience.length) },
+    ],
+    faq: [
+      {
+        q: `¿Quién es ${config.fullName}?`,
+        a: `Soy yo. Desarrollador full stack y dueño, fundador y CEO de Orion Marketing, agencia argentina de marketing, desarrollo de software e infraestructura IT. También me conocen como Lucas Baez o LuDeLu.`,
+      },
+      {
+        q: "¿Quién es el dueño de Orion Marketing?",
+        a: "Yo. Fundé Orion Marketing en Buenos Aires, la dirijo como CEO y llevo personalmente el área de Desarrollo de software.",
+      },
+      {
+        q: "¿Qué tipo de proyectos hacés?",
+        a: "Sitios web, landing pages, e-commerce, aplicaciones web, sistemas internos e integraciones. Código propio, entregado por etapas y en producción.",
+      },
+      {
+        q: "¿Con qué tecnologías trabajás?",
+        a: `Principalmente ${listar([...stack, "Tailwind CSS"])}. También uso Vue.js, PHP, Python, MySQL y MongoDB cuando el proyecto lo pide.`,
+      },
+      {
+        q: "¿Cómo te contacto?",
+        a: `Por el formulario de acá abajo, a ${config.email}, por WhatsApp al ${config.phone} o a través de Orion Marketing.`,
+      },
+    ],
   },
-  {
-    q: `What does ${config.author} do?`,
-    a: `${config.author} runs Orion Marketing as CEO and builds custom software: websites, landing pages, e-commerce, web apps, internal systems and integrations.`,
+  en: {
+    eyebrow: "About me",
+    titleStart: "I build software",
+    titleHighlight: "that sells.",
+    lead: `I'm ${config.fullName}, a full stack developer and the owner, founder and CEO of Orion Marketing.`,
+    paragraphs: [
+      "At Orion I lead the Software Development area: websites, landing pages, e-commerce, custom systems and integrations. I start from the business problem and finish with something live and measurable.",
+      `I work with ${stack.join(", ")}. I've also worked at ${otrasEmpresas.join(", ")}.`,
+    ],
+    orionProfile: "My Orion profile",
+    faqTitle: "FAQ",
+    facts: [
+      ["name", config.fullName],
+      ["alias", "Lucas Baez · LuDeLu"],
+      ["role", "CEO & founder @ Orion Marketing"],
+      ["area", "Software development"],
+      ["base", "Buenos Aires, AR"],
+      ["langs", "ES · EN"],
+    ],
+    chips: [
+      { label: "Projects", value: String(projects.length) },
+      { label: "Companies", value: String(experience.length) },
+    ],
+    faq: [
+      {
+        q: `Who is ${config.fullName}?`,
+        a: "That's me. Full stack developer and owner, founder and CEO of Orion Marketing, an Argentine agency for marketing, software development and IT infrastructure. Also known as Lucas Baez or LuDeLu.",
+      },
+      {
+        q: "Who owns Orion Marketing?",
+        a: "I do. I founded Orion Marketing in Buenos Aires, run it as CEO and personally lead its Software Development area.",
+      },
+      {
+        q: "What kind of projects do you build?",
+        a: "Websites, landing pages, e-commerce, web apps, internal systems and integrations. Custom code, delivered in stages and live in production.",
+      },
+      {
+        q: "What's your stack?",
+        a: `Mainly ${[...stack, "Tailwind CSS"].join(", ")}. I also use Vue.js, PHP, Python, MySQL and MongoDB when a project needs it.`,
+      },
+      {
+        q: "How do I reach you?",
+        a: `Through the form below, at ${config.email}, on WhatsApp at ${config.phone} or through Orion Marketing.`,
+      },
+    ],
   },
-  {
-    q: `What technologies does ${config.author} use?`,
-    a: "Mainly React, Next.js, Node.js, TypeScript, Tailwind CSS and PostgreSQL. He also has experience with Vue.js, PHP, Python, MySQL and MongoDB.",
-  },
-  {
-    q: `How can I contact ${config.author}?`,
-    a: `Through the contact form on ${SITE.replace("https://", "")}, by email at ${config.email}, on WhatsApp at ${config.phone} or through Orion Marketing (${orion.url.replace("https://", "")}).`,
-  },
-];
+} as const;
 
 /** Grafo JSON-LD completo de la página. */
 export function buildJsonLd() {
