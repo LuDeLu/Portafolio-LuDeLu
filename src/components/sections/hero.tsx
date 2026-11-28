@@ -110,6 +110,17 @@ const HeroSection = () => {
       id="hero"
       className={cn("relative w-full h-screen overflow-hidden")}
     >
+      {/*
+        El h1 real vive fuera del preloader: así está en el HTML que entrega el
+        servidor y lo leen los rastreadores que no ejecutan JavaScript (GPTBot,
+        ClaudeBot, PerplexityBot). El nombre animado de abajo es decorativo.
+      */}
+      <h1 className="sr-only">
+        {config.fullName} (Lucas Baez) —{" "}
+        {language === "es"
+          ? "desarrollador full stack y dueño, fundador y CEO de Orion Marketing"
+          : "full stack developer and owner, founder and CEO of Orion Marketing"}
+      </h1>
       <AnimatePresence>
         {!isLoading && (
           <div className="relative z-10 h-full flex items-center justify-center">
@@ -128,7 +139,8 @@ const HeroSection = () => {
               </motion.div>
 
               <div className="select-none">
-                <h1
+                <div
+                  aria-hidden="true"
                   className={cn(
                     "font-display tracking-tighter flex flex-col",
                     "leading-[0.85]",
@@ -154,7 +166,7 @@ const HeroSection = () => {
                       {lastName}
                     </motion.span>
                   </div>
-                </h1>
+                </div>
               </div>
 
               <motion.div

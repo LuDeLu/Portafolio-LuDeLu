@@ -50,7 +50,16 @@ function Footer() {
               {config.author}
             </Link>
             <p className="text-xs text-muted-foreground/60 font-mono">
-              Full Stack Developer · Argentina 🇦🇷
+              Full Stack Developer · CEO de{" "}
+              <Link
+                href={config.orion.url}
+                target="_blank"
+                rel="noopener"
+                className="hover:text-primary underline-offset-2 hover:underline"
+              >
+                Orion Marketing
+              </Link>{" "}
+              · Argentina 🇦🇷
             </p>
           </div>
 
@@ -84,7 +93,7 @@ function Footer() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mt-6 pt-5 border-t border-border/20">
           <p className="text-[10px] font-mono text-muted-foreground/40">
-            © {year} {config.author} — {t.footer.rights}
+            © {year} {config.fullName} — {t.footer.rights}
           </p>
         </div>
       </div>

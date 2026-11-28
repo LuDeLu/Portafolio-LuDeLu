@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Archivo_Black } from "next/font/google";
 import "./globals.css";
 import { config } from "@/data/config";
+import { buildJsonLd, sameAs } from "@/lib/seo";
 
 import FuturisticHeader from "@/components/header/futuristic-header";
 import Footer from "@/components/footer/footer";
@@ -40,17 +41,21 @@ export const metadata: Metadata = {
   },
   description: config.description.long,
   keywords: config.keywords,
-  applicationName: `${config.author} · Portfolio`,
-  authors: [{ name: config.author, url: config.site }],
-  creator: config.author,
-  publisher: config.author,
+  applicationName: `${config.fullName} · Portafolio`,
+  authors: [{ name: config.fullName, url: config.site }],
+  creator: config.fullName,
+  publisher: config.fullName,
   category: "technology",
+  other: {
+    "geo.region": "AR-C",
+    "geo.placename": "Buenos Aires",
+  },
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "profile",
-    siteName: `${config.author} · Portfolio`,
+    siteName: `${config.fullName} · Portafolio`,
     title: config.title,
     description: config.description.short,
     url: "/",
@@ -97,36 +102,6 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-/** Structured data so search engines resolve the site to a real person. */
-const personSchema = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: config.author,
-  alternateName: "LuDeLu",
-  url: config.site,
-  image: config.ogImg,
-  jobTitle: "Desarrollador Web Full Stack",
-  email: `mailto:${config.email}`,
-  telephone: config.phone,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Buenos Aires",
-    addressCountry: "AR",
-  },
-  knowsLanguage: ["es", "en"],
-  knowsAbout: config.keywords,
-  sameAs: Object.values(config.social).filter(Boolean),
-};
-
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: `${config.author} · Portfolio`,
-  url: config.site,
-  inLanguage: "es-AR",
-  author: { "@type": "Person", name: config.author },
-};
-
 export default function RootLayout({
   children,
 }: {
@@ -146,12 +121,13 @@ export default function RootLayout({
         ></Script>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd()) }}
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-        />
+        {/* rel="me": verificación recíproca de identidad entre perfiles */}
+        {sameAs.map((href) => (
+          <link key={href} rel="me" href={href} />
+        ))}
+        <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
         <Analytics />
       </head>
       <body>

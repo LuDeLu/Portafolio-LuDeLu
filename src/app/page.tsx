@@ -8,12 +8,14 @@ import ExperienceSection from "@/components/sections/experience";
 import ProjectsSection from "@/components/sections/projects";
 import ContactSection from "@/components/sections/contact";
 import HeroSection from "@/components/sections/hero";
+import AboutSection from "@/components/sections/about";
 
 function MainPage() {
   return (
     <SmoothScroll>
       <main className={cn("bg-transparent canvas-overlay-mode space-y-0")}>
         <HeroSection />
+        <AboutSection />
         <SkillsSection />
         <ExperienceSection />
         <ProjectsSection />
