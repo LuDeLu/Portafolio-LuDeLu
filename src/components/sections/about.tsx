@@ -1,56 +1,135 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, Plus, MapPin } from "lucide-react";
+import {
+  SiNextdotjs,
+  SiReact,
+  SiNodedotjs,
+  SiTypescript,
+  SiTailwindcss,
+  SiPostgresql,
+  SiVuedotjs,
+  SiPhp,
+  SiPython,
+  SiMongodb,
+  SiMysql,
+  SiDocker,
+} from "react-icons/si";
 import SectionWrapper from "../ui/section-wrapper";
-import { Button } from "../ui/button";
 import { useLanguage } from "@/contexts/language";
+import { useLenis } from "@/lib/lenis";
 import { config } from "@/data/config";
-import { about } from "@/lib/seo";
+import { about, experience, projects } from "@/lib/seo";
+import AboutTerminal from "../about-terminal";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/**
- * "Sobre mí": mismo lenguaje visual que el hero (eyebrow mono, título display
- * con degradé, terminal con chips flotantes). Los textos salen de
- * src/lib/seo.ts y se renderizan en el servidor, así los rastreadores de IA
- * los leen aunque no ejecuten JavaScript.
- */
+const reveal = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.7, delay, ease: EASE },
+});
+
+const STACK = [
+  { name: "Next.js", Icon: SiNextdotjs },
+  { name: "React", Icon: SiReact },
+  { name: "Node.js", Icon: SiNodedotjs },
+  { name: "TypeScript", Icon: SiTypescript },
+  { name: "Tailwind", Icon: SiTailwindcss },
+  { name: "PostgreSQL", Icon: SiPostgresql },
+  { name: "Vue", Icon: SiVuedotjs },
+  { name: "PHP", Icon: SiPhp },
+  { name: "Python", Icon: SiPython },
+  { name: "MongoDB", Icon: SiMongodb },
+  { name: "MySQL", Icon: SiMysql },
+  { name: "Docker", Icon: SiDocker },
+];
+
+/** Año del primer trabajo listado → años de experiencia. */
+const firstYear = Math.min(
+  ...experience.map((e) => Number(e.startDate.match(/\d{4}/)?.[0] ?? 9999)),
+);
+
+const UI = {
+  es: {
+    orionKicker: "CEO & Fundador",
+    orionText: "Agencia de marketing, software e infraestructura IT. Tres áreas, un socio al frente de cada una.",
+    areas: ["Marketing", "Software", "IT"],
+    myArea: "mi área",
+    projects: "proyectos publicados",
+    companies: "empresas",
+    years: "años programando",
+    stack: "Stack diario",
+    location: "Base",
+    localTime: "hora local",
+    available: "Disponible para proyectos",
+    faqKicker: "Preguntas frecuentes",
+    faqStart: "Lo que más",
+    faqHighlight: "me preguntan.",
+    faqOther: "¿Tenés otra pregunta?",
+    faqCta: "Escribime",
+  },
+  en: {
+    orionKicker: "CEO & Founder",
+    orionText: "Marketing, software and IT infrastructure agency. Three areas, one partner leading each.",
+    areas: ["Marketing", "Software", "IT"],
+    myArea: "my area",
+    projects: "live projects",
+    companies: "companies",
+    years: "years coding",
+    stack: "Daily stack",
+    location: "Based in",
+    localTime: "local time",
+    available: "Available for projects",
+    faqKicker: "FAQ",
+    faqStart: "What people",
+    faqHighlight: "ask me most.",
+    faqOther: "Got another question?",
+    faqCta: "Write me",
+  },
+} as const;
+
+type UIText = (typeof UI)[keyof typeof UI];
+
+/* ────────────────────────────────────────────────────────────────── */
+
 const AboutSection = () => {
   const { language } = useLanguage();
   const c = about[language];
+  const ui = UI[language];
 
   return (
     <SectionWrapper
       id="about"
-      className="relative flex flex-col items-center justify-center py-24 md:py-36 z-10"
+      className="relative flex flex-col items-center justify-center py-24 md:py-36 z-10 overflow-hidden"
     >
-      <div className="w-full max-w-6xl px-6 md:px-12 mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-14 lg:gap-20 items-center">
-          {/* ── Texto ─────────────────────────────────────────── */}
+      {/* Palabra gigante de fondo, solo decorativa */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute top-10 md:top-16 left-1/2 -translate-x-1/2 whitespace-nowrap font-display tracking-tighter leading-none text-[22vw] text-transparent opacity-[0.08]"
+        style={{ WebkitTextStroke: "1px hsl(var(--primary))" }}
+      >
+        LuDeLu
+      </div>
+
+      <div className="relative w-full max-w-6xl px-6 md:px-12 mx-auto">
+        {/* ── Encabezado ─────────────────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-end mb-14 md:mb-20">
           <div>
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="flex items-center gap-3 mb-6"
-            >
+            <motion.div {...reveal(0)} className="flex items-center gap-3 mb-6">
               <span className="h-px w-8 bg-primary/60" />
               <p className="text-xs md:text-sm font-mono text-primary/70 tracking-[0.3em] uppercase">
                 {c.eyebrow}
               </p>
             </motion.div>
-
             <motion.h2
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-              className="font-display tracking-tighter leading-[0.9] text-[clamp(2.75rem,4.6vw,4.75rem)] mb-8"
+              {...reveal(0.1)}
+              className="font-display tracking-tighter leading-[0.88] text-[clamp(2.5rem,4.8vw,4.75rem)] lg:whitespace-nowrap"
             >
               <span className="block text-foreground">{c.titleStart}</span>
               <span
@@ -60,188 +139,340 @@ const AboutSection = () => {
                 {c.titleHighlight}
               </span>
             </motion.h2>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.6, delay: 0.25, ease: EASE }}
-              className="flex items-start gap-4 mb-6"
-            >
-              <div className="w-px self-stretch bg-gradient-to-b from-primary/70 to-transparent shrink-0" />
-              <p className="text-lg md:text-xl text-foreground leading-snug max-w-xl">
-                {c.lead}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.6, delay: 0.35, ease: EASE }}
-              className="space-y-4 pl-5 mb-10"
-            >
-              {c.paragraphs.map((p) => (
-                <p
-                  key={p}
-                  className="text-sm md:text-base text-muted-foreground/90 leading-relaxed max-w-xl"
-                >
-                  {p}
-                </p>
-              ))}
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.6, delay: 0.45, ease: EASE }}
-              className="flex flex-wrap items-center gap-3 pl-5"
-            >
-              <Link href={config.orion.profile} target="_blank" rel="noopener">
-                <Button
-                  variant="outline"
-                  className="flex items-center gap-2 font-mono text-sm tracking-wider border-primary/40 hover:border-primary hover:bg-primary/5 px-6 group"
-                >
-                  {c.orionProfile}
-                  <ArrowUpRight
-                    size={15}
-                    className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                  />
-                </Button>
-              </Link>
-              <Link href={config.orion.url} target="_blank" rel="noopener">
-                <Button
-                  variant="ghost"
-                  className="font-mono text-xs tracking-wider text-muted-foreground hover:text-foreground"
-                >
-                  orionmkt.com.ar
-                </Button>
-              </Link>
-            </motion.div>
           </div>
 
-          {/* ── Terminal ──────────────────────────────────────── */}
-          <WhoAmI facts={c.facts} chips={c.chips} />
+          <motion.div {...reveal(0.25)} className="lg:pb-3">
+            <div className="flex items-start gap-4">
+              <div className="w-px self-stretch bg-gradient-to-b from-primary/70 via-primary/20 to-transparent shrink-0" />
+              <div className="space-y-4">
+                <p className="text-lg md:text-xl text-foreground leading-snug">{c.lead}</p>
+                {c.paragraphs.map((p) => (
+                  <p key={p} className="text-sm md:text-[15px] text-muted-foreground/90 leading-relaxed">
+                    {p}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </motion.div>
         </div>
 
-        <Faq title={c.faqTitle} items={c.faq} />
+        {/* ── Bento ──────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 md:gap-5">
+          <SpotlightCard className="md:col-span-4 md:row-span-2" delay={0}>
+            <AboutTerminal />
+          </SpotlightCard>
+
+          <SpotlightCard className="md:col-span-2" delay={0.08} accent>
+            <OrionCard ui={ui} />
+          </SpotlightCard>
+
+          <SpotlightCard className="md:col-span-2" delay={0.16}>
+            <Stats ui={ui} />
+          </SpotlightCard>
+
+          <SpotlightCard className="md:col-span-3" delay={0.24}>
+            <StackMarquee label={ui.stack} />
+          </SpotlightCard>
+
+          <SpotlightCard className="md:col-span-3" delay={0.32}>
+            <Location ui={ui} />
+          </SpotlightCard>
+        </div>
+
+        <Faq ui={ui} items={c.faq} />
       </div>
     </SectionWrapper>
   );
 };
 
-const CHIP_COLORS = [
-  "border-purple-500/40 bg-purple-500/10 text-purple-300 -top-5 -right-3",
-  "border-sky-500/40 bg-sky-500/10 text-sky-300 -bottom-5 left-6",
-];
+/* ── Tarjeta con brillo que sigue al mouse ─────────────────────────── */
 
-const WhoAmI = ({
-  facts,
-  chips,
+const SpotlightCard = ({
+  children,
+  className,
+  delay = 0,
+  accent = false,
 }: {
-  facts: readonly (readonly [string, string])[];
-  chips: readonly { label: string; value: string }[];
-}) => (
-  <motion.div
-    initial={{ opacity: 0, y: 24, scale: 0.97 }}
-    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-    viewport={{ once: true, margin: "-80px" }}
-    transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
-    className="relative w-full max-w-[460px] mx-auto lg:ml-auto"
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  accent?: boolean;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--x", `${e.clientX - r.left}px`);
+    el.style.setProperty("--y", `${e.clientY - r.top}px`);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={onMove}
+      {...reveal(delay)}
+      className={cn(
+        "group relative rounded-2xl p-px overflow-hidden",
+        accent
+          ? "bg-gradient-to-br from-primary/70 via-border/40 to-secondary/40"
+          : "bg-border/40",
+        className,
+      )}
+    >
+      {/* borde iluminado */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+        style={{
+          background:
+            "radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), hsl(272 61% 60% / 0.9), transparent 45%)",
+        }}
+      />
+      <div className="relative h-full rounded-[calc(1rem-1px)] bg-card/85 backdrop-blur-md overflow-hidden">
+        {/* brillo interior */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+          style={{
+            background:
+              "radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), hsl(272 61% 46% / 0.14), transparent 50%)",
+          }}
+        />
+        <div className="relative h-full">{children}</div>
+      </div>
+    </motion.div>
+  );
+};
+
+/* ── Orion ─────────────────────────────────────────────────────────── */
+
+const OrionCard = ({ ui }: { ui: UIText }) => (
+  <Link
+    href={config.orion.profile}
+    target="_blank"
+    rel="noopener"
+    className="flex flex-col h-full p-6 group/orion"
   >
-    {chips.map((chip, i) => (
-      <motion.div
-        key={chip.label}
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 3 + i * 0.5, repeat: Infinity, ease: "easeInOut" }}
-        className={cn(
-          "absolute z-20 border rounded-lg px-3 py-1.5 backdrop-blur-sm shadow-lg flex items-center gap-1.5 pointer-events-none",
-          CHIP_COLORS[i % CHIP_COLORS.length],
-        )}
-      >
-        <span className="text-[10px] font-mono opacity-60">{chip.label}</span>
-        <span className="text-sm font-bold font-mono">{chip.value}</span>
-      </motion.div>
-    ))}
-
-    <div className="rounded-xl border border-border/50 overflow-hidden shadow-2xl shadow-primary/10 bg-card/60 backdrop-blur-md">
-      <div className="flex items-center gap-1.5 px-4 py-3 border-b border-border/40 bg-muted/30">
-        <span className="w-3 h-3 rounded-full bg-red-500/70" />
-        <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
-        <span className="w-3 h-3 rounded-full bg-green-500/70" />
-        <span className="ml-3 text-[10px] font-mono text-muted-foreground/50 tracking-wider">
-          ~/lucas — zsh
-        </span>
-      </div>
-
-      <div className="px-5 py-5 font-mono text-xs md:text-[13px] leading-6">
-        <p>
-          <span className="text-emerald-400">➜</span>{" "}
-          <span className="text-sky-300">~</span>{" "}
-          <span className="text-foreground">whoami</span>
-        </p>
-        <dl className="mt-2 grid grid-cols-[5.5rem_1fr] gap-x-3">
-          {facts.map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-emerald-300/80">{k}</dt>
-              <dd className={cn(k === "nombre" || k === "name" ? "text-amber-300" : "text-foreground/85")}>
-                {v}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3">
-          <span className="text-emerald-400">➜</span>{" "}
-          <span className="text-sky-300">~</span>{" "}
-          <span className="inline-block w-[7px] h-[14px] bg-purple-400 align-middle animate-pulse" />
-        </p>
-      </div>
-
-      <div className="flex items-center justify-between px-4 py-1.5 border-t border-border/30 bg-muted/20">
-        <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-[9px] font-mono text-muted-foreground/40">online</span>
-        </div>
-        <span className="text-[9px] font-mono text-muted-foreground/30">Buenos Aires · UTC−3</span>
-      </div>
+    <div className="flex items-start justify-between">
+      <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary/80">
+        {ui.orionKicker}
+      </span>
+      <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover/orion:text-primary group-hover/orion:translate-x-0.5 group-hover/orion:-translate-y-0.5 transition-all" />
     </div>
-
-    <div
-      className="absolute -inset-8 -z-10 rounded-full opacity-20 blur-3xl"
-      style={{ background: "radial-gradient(circle, hsl(272 61% 46% / 0.5) 0%, transparent 70%)" }}
-    />
-  </motion.div>
+    <p className="mt-4 font-display text-3xl tracking-tight leading-none text-foreground">
+      Orion
+      <br />
+      Marketing
+    </p>
+    <p className="mt-3 text-xs text-muted-foreground leading-relaxed">{ui.orionText}</p>
+    <div className="mt-auto pt-5 flex flex-wrap gap-1.5">
+      {ui.areas.map((a) => {
+        const mine = a === "Software";
+        return (
+          <span
+            key={a}
+            className={cn(
+              "text-[10px] font-mono px-2.5 py-1 rounded-full border",
+              mine
+                ? "border-primary/50 bg-primary/15 text-foreground"
+                : "border-border/50 text-muted-foreground",
+            )}
+          >
+            {a}
+            {mine && <span className="text-primary/80"> · {ui.myArea}</span>}
+          </span>
+        );
+      })}
+    </div>
+  </Link>
 );
 
+/* ── Números ───────────────────────────────────────────────────────── */
+
+const Stats = ({ ui }: { ui: UIText }) => {
+  const years = new Date().getFullYear() - firstYear;
+  return (
+    <div className="flex flex-col h-full p-6">
+      <div className="flex items-end gap-3">
+        <span
+          className="font-display text-7xl tracking-tighter leading-[0.8] text-transparent bg-clip-text bg-gradient-to-br from-foreground via-purple-300 to-primary"
+          style={{ WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}
+        >
+          {projects.length}
+        </span>
+        <span className="pb-1 text-xs font-mono text-muted-foreground leading-tight max-w-[6rem]">
+          {ui.projects}
+        </span>
+      </div>
+      <div className="mt-auto pt-6 grid grid-cols-2 gap-4">
+        <div className="pt-4 border-t border-border/40">
+          <p className="font-display text-2xl text-foreground leading-none">{experience.length}</p>
+          <p className="mt-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+            {ui.companies}
+          </p>
+        </div>
+        <div className="pt-4 border-t border-border/40">
+          <p className="font-display text-2xl text-foreground leading-none">+{years}</p>
+          <p className="mt-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+            {ui.years}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ── Stack en marquesina ───────────────────────────────────────────── */
+
+const StackMarquee = ({ label }: { label: string }) => (
+  <div className="flex flex-col justify-center h-full py-6">
+    <span className="px-6 text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/70">
+      {label}
+    </span>
+    <div
+      className="relative mt-5 overflow-hidden"
+      style={{
+        maskImage: "linear-gradient(90deg, transparent, black 12%, black 88%, transparent)",
+        WebkitMaskImage: "linear-gradient(90deg, transparent, black 12%, black 88%, transparent)",
+      }}
+    >
+      <motion.div
+        className="flex w-max gap-3"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+      >
+        {[...STACK, ...STACK].map(({ name, Icon }, i) => (
+          <span
+            key={i}
+            aria-hidden={i >= STACK.length}
+            className="flex items-center gap-2 rounded-xl border border-border/50 bg-muted/20 px-4 py-2.5 text-sm text-foreground/80 whitespace-nowrap"
+          >
+            <Icon className="w-4 h-4 text-primary/90" />
+            {name}
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  </div>
+);
+
+/* ── Ubicación con reloj en vivo ───────────────────────────────────── */
+
+const Location = ({ ui }: { ui: UIText }) => {
+  const [time, setTime] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fmt = () =>
+      new Intl.DateTimeFormat("es-AR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "America/Argentina/Buenos_Aires",
+      }).format(new Date());
+    setTime(fmt());
+    const id = setInterval(() => setTime(fmt()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex h-full items-center justify-between gap-6 p-6">
+      <div>
+        <span className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/70">
+          <MapPin className="w-3 h-3" />
+          {ui.location}
+        </span>
+        <p className="mt-2 font-display text-2xl md:text-3xl tracking-tight text-foreground leading-none">
+          Buenos Aires
+        </p>
+        <p className="mt-3 flex items-center gap-2 text-xs text-emerald-300/90">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          </span>
+          {ui.available}
+        </p>
+      </div>
+      <div className="text-right">
+        <p className="font-mono text-3xl md:text-4xl tabular-nums text-foreground/90 leading-none">
+          {time ?? "--:--"}
+        </p>
+        <p className="mt-2 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60">
+          {ui.localTime} · UTC−3
+        </p>
+      </div>
+    </div>
+  );
+};
+
+/* ── Preguntas frecuentes ──────────────────────────────────────────── */
+
 const Faq = ({
-  title,
+  ui,
   items,
 }: {
-  title: string;
+  ui: UIText;
   items: readonly { q: string; a: string }[];
 }) => {
   const [open, setOpen] = useState<number | null>(0);
+  const lenis = useLenis();
+
+  const goContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (lenis) lenis.scrollTo("#contact", { duration: 1.6 });
+    else document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <div className="mt-24 md:mt-32">
-      <div className="flex items-center gap-3 mb-8">
-        <span className="h-px w-8 bg-primary/60" />
-        <h3 className="text-xs md:text-sm font-mono text-primary/70 tracking-[0.3em] uppercase">
-          {title}
-        </h3>
-      </div>
+    <div className="mt-28 md:mt-40 grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
+      <motion.div {...reveal(0)} className="lg:sticky lg:top-28 self-start">
+        <div className="flex items-center gap-3 mb-6">
+          <span className="h-px w-8 bg-primary/60" />
+          <h3 className="text-xs md:text-sm font-mono text-primary/70 tracking-[0.3em] uppercase">
+            {ui.faqKicker}
+          </h3>
+        </div>
+        <p className="font-display tracking-tighter leading-[0.9] text-[clamp(2.25rem,3.8vw,3.75rem)]">
+          <span className="block text-foreground">{ui.faqStart}</span>
+          <span
+            className="block text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary pb-[0.08em]"
+            style={{ WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}
+          >
+            {ui.faqHighlight}
+          </span>
+        </p>
+        <p className="mt-6 text-sm text-muted-foreground">
+          {ui.faqOther}{" "}
+          <a
+            href="#contact"
+            onClick={goContact}
+            className="text-foreground underline decoration-primary/60 underline-offset-4 hover:decoration-primary"
+          >
+            {ui.faqCta} →
+          </a>
+        </p>
+      </motion.div>
 
-      <ul className="border-t border-border/40">
+      <ul className="flex flex-col gap-3">
         {items.map(({ q, a }, i) => {
           const isOpen = open === i;
           return (
-            <li key={q} className="border-b border-border/40">
+            <motion.li
+              key={q}
+              {...reveal(i * 0.06)}
+              className={cn(
+                "rounded-2xl border transition-colors duration-300",
+                isOpen
+                  ? "border-primary/40 bg-card/70 shadow-[0_0_40px_-12px_hsl(272_61%_46%/0.45)]"
+                  : "border-border/40 bg-card/30 hover:border-border/80",
+              )}
+            >
               <button
                 type="button"
                 onClick={() => setOpen(isOpen ? null : i)}
                 aria-expanded={isOpen}
-                className="w-full flex items-center gap-5 md:gap-8 py-5 md:py-6 text-left group"
+                className="w-full flex items-center gap-5 px-5 md:px-6 py-5 text-left"
               >
                 <span
                   className={cn(
@@ -253,18 +484,22 @@ const Faq = ({
                 </span>
                 <span
                   className={cn(
-                    "flex-1 text-base md:text-xl font-medium transition-colors",
-                    isOpen ? "text-foreground" : "text-foreground/75 group-hover:text-foreground",
+                    "flex-1 text-base md:text-lg font-medium transition-colors",
+                    isOpen ? "text-foreground" : "text-foreground/75",
                   )}
                 >
                   {q}
                 </span>
-                <Plus
+                <span
                   className={cn(
-                    "w-4 h-4 shrink-0 transition-transform duration-300",
-                    isOpen ? "rotate-45 text-primary" : "text-muted-foreground/60",
+                    "flex items-center justify-center w-8 h-8 rounded-full border shrink-0 transition-all duration-300",
+                    isOpen
+                      ? "rotate-45 border-primary/60 bg-primary/15 text-primary"
+                      : "border-border/50 text-muted-foreground/70",
                   )}
-                />
+                >
+                  <Plus className="w-4 h-4" />
+                </span>
               </button>
 
               {/* La respuesta queda siempre en el DOM (solo se colapsa), así
@@ -275,11 +510,11 @@ const Faq = ({
                 transition={{ duration: 0.35, ease: EASE }}
                 className="overflow-hidden"
               >
-                <p className="pb-6 pl-[calc(1.25rem+1.25rem)] md:pl-[calc(1.25rem+2rem)] pr-8 text-sm md:text-base text-muted-foreground leading-relaxed max-w-3xl">
+                <p className="pb-6 pl-[3.25rem] md:pl-[3.5rem] pr-14 text-sm md:text-[15px] text-muted-foreground leading-relaxed">
                   {a}
                 </p>
               </motion.div>
-            </li>
+            </motion.li>
           );
         })}
       </ul>

@@ -94,8 +94,8 @@ const stack = ["Next.js", "React", "Node.js", "TypeScript", "PostgreSQL"];
 export const about = {
   es: {
     eyebrow: "Sobre mí",
-    titleStart: "Hago software",
-    titleHighlight: "que vende.",
+    titleStart: "Del problema",
+    titleHighlight: "al producto.",
     lead: `Soy ${config.fullName}, desarrollador full stack y dueño, fundador y CEO de Orion Marketing.`,
     paragraphs: [
       "En Orion dirijo el área de Desarrollo de software: sitios, landings, e-commerce, sistemas a medida e integraciones. Arranco por el problema del negocio y termino con algo en producción que se pueda medir.",
@@ -106,14 +106,12 @@ export const about = {
     facts: [
       ["nombre", config.fullName],
       ["alias", "Lucas Baez · LuDeLu"],
-      ["rol", "CEO y fundador @ Orion Marketing"],
+      ["rol", "CEO y fundador"],
+      ["empresa", "Orion Marketing"],
       ["área", "Desarrollo de software"],
       ["base", "Buenos Aires, AR"],
+      ["stack", "Next · React · Node · TS"],
       ["idiomas", "ES · EN"],
-    ],
-    chips: [
-      { label: "Proyectos", value: String(projects.length) },
-      { label: "Empresas", value: String(experience.length) },
     ],
     faq: [
       {
@@ -140,8 +138,8 @@ export const about = {
   },
   en: {
     eyebrow: "About me",
-    titleStart: "I build software",
-    titleHighlight: "that sells.",
+    titleStart: "From problem",
+    titleHighlight: "to product.",
     lead: `I'm ${config.fullName}, a full stack developer and the owner, founder and CEO of Orion Marketing.`,
     paragraphs: [
       "At Orion I lead the Software Development area: websites, landing pages, e-commerce, custom systems and integrations. I start from the business problem and finish with something live and measurable.",
@@ -152,14 +150,12 @@ export const about = {
     facts: [
       ["name", config.fullName],
       ["alias", "Lucas Baez · LuDeLu"],
-      ["role", "CEO & founder @ Orion Marketing"],
+      ["role", "CEO & founder"],
+      ["company", "Orion Marketing"],
       ["area", "Software development"],
       ["base", "Buenos Aires, AR"],
+      ["stack", "Next · React · Node · TS"],
       ["langs", "ES · EN"],
-    ],
-    chips: [
-      { label: "Projects", value: String(projects.length) },
-      { label: "Companies", value: String(experience.length) },
     ],
     faq: [
       {
