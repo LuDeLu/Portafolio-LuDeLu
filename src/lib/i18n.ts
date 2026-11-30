@@ -22,6 +22,7 @@ export const translations = {
       experience: 'Experiencia Laboral',
       projects: 'Proyectos',
       contact: 'Contacto',
+      services: 'Servicios',
     },
     skills: {
       title: 'Mis tecnologías',
@@ -241,6 +242,7 @@ export const translations = {
       experience: 'Work Experience',
       projects: 'Projects',
       contact: 'Contact',
+      services: 'Services',
     },
     skills: {
       title: 'Tech Stack',

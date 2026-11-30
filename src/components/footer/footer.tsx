@@ -2,6 +2,7 @@
 
 import React, { useCallback } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { config } from "@/data/config";
 import { SiGithub, SiLinkedin, SiInstagram } from "react-icons/si";
 import { Heart } from "lucide-react";
@@ -26,11 +27,21 @@ function Footer() {
   );
 
   const navLinks = [
+    { id: "servicios", label: t.sections.services },
     { id: "skills", label: t.sections.skills },
     { id: "experience", label: t.sections.experience },
     { id: "projects", label: t.sections.projects },
     { id: "contact", label: t.sections.contact },
   ];
+
+  // Fuera del home las anclas apuntan a "/#id"; Servicios es una página propia.
+  const isHome = usePathname() === "/";
+  const linkProps = (id: string) =>
+    id === "servicios"
+      ? { href: "/servicios" }
+      : isHome
+        ? { href: `#${id}`, onClick: (e: React.MouseEvent<HTMLAnchorElement>) => handleScroll(e, id) }
+        : { href: `/#${id}` };
 
   const socials = [
     ...(config.social.github ? [{ icon: SiGithub, href: config.social.github, label: "GitHub" }] : []),
@@ -67,8 +78,7 @@ function Footer() {
             {navLinks.map((link) => (
               <a
                 key={link.id}
-                href={`#${link.id}`}
-                onClick={(e) => handleScroll(e, link.id)}
+                {...linkProps(link.id)}
                 className="text-xs font-mono text-muted-foreground hover:text-primary transition-colors uppercase tracking-wider cursor-pointer"
               >
                 {link.label}

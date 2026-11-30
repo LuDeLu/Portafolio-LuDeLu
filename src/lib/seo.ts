@@ -2,6 +2,7 @@ import { config } from "@/data/config";
 import { EXPERIENCE } from "@/data/constants";
 import lucasProjects from "@/data/lucas-projects";
 import { translations } from "@/lib/i18n";
+import { servicios, type Servicio } from "@/data/servicios";
 
 /**
  * Todo lo que los buscadores y los motores generativos leen sobre Lucas sale
@@ -182,6 +183,140 @@ export const about = {
   },
 } as const;
 
+/** Dónde trabaja Lucas: de lo local a lo remoto (señal GEO para Google). */
+export const AREA_SERVED = [
+  { "@type": "City", name: "Ciudad Autónoma de Buenos Aires" },
+  { "@type": "AdministrativeArea", name: "Gran Buenos Aires" },
+  { "@type": "Country", name: "Argentina" },
+];
+
+export const serviceUrl = (s: Servicio) => `${SITE}/servicios/${s.slug}`;
+const serviceId = (s: Servicio) => `${serviceUrl(s)}#service`;
+
+/** Nodo Service de una página de servicio (también lo usa /servicios). */
+export function serviceNode(s: Servicio) {
+  return {
+    "@type": "Service",
+    "@id": serviceId(s),
+    name: s.nombre,
+    serviceType: s.tipo,
+    description: s.resumen,
+    url: serviceUrl(s),
+    provider: { "@id": PERSON_ID },
+    brand: { "@id": orion.id },
+    areaServed: AREA_SERVED,
+    availableChannel: {
+      "@type": "ServiceChannel",
+      serviceUrl: `${SITE}/#contact`,
+      servicePhone: config.phone,
+      availableLanguage: ["es", "en"],
+    },
+    audience: { "@type": "BusinessAudience", audienceType: "Empresas, pymes y profesionales" },
+    keywords: s.keywords.join(", "),
+  };
+}
+
+/** Grafo JSON-LD de /servicios/[slug]. */
+export function buildServiceJsonLd(s: Servicio) {
+  const url = serviceUrl(s);
+  const related = projects.filter((p) => s.proyectos.includes(p.id));
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: s.metaTitle,
+        description: s.metaDescription,
+        inLanguage: "es-AR",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": serviceId(s) },
+        mainEntity: { "@id": serviceId(s) },
+        author: { "@id": PERSON_ID },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        primaryImageOfPage: { "@type": "ImageObject", url: config.ogImg },
+      },
+      {
+        ...serviceNode(s),
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: `Qué incluye: ${s.nombre}`,
+          itemListElement: s.incluye.map((i) => ({
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name: i.titulo, description: i.texto },
+          })),
+        },
+        ...(related.length
+          ? {
+              subjectOf: related.map((p) => ({
+                "@type": "CreativeWork",
+                name: p.title,
+                url: p.url,
+                creator: { "@id": PERSON_ID },
+              })),
+            }
+          : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: config.author, item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Servicios", item: `${SITE}/servicios` },
+          { "@type": "ListItem", position: 3, name: s.nombre, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        isPartOf: { "@id": `${url}#webpage` },
+        mainEntity: s.faq.map(({ q, a }) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      },
+    ],
+  };
+}
+
+/** Grafo JSON-LD de /servicios. */
+export function buildServiciosJsonLd() {
+  const url = `${SITE}/servicios`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: `Servicios de ${config.author}`,
+        inLanguage: "es-AR",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": PERSON_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: servicios.map((s, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: serviceUrl(s),
+            name: s.nombre,
+          })),
+        },
+        breadcrumb: {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: config.author, item: `${SITE}/` },
+            { "@type": "ListItem", position: 2, name: "Servicios", item: url },
+          ],
+        },
+      },
+      ...servicios.map(serviceNode),
+    ],
+  };
+}
+
 /** Grafo JSON-LD completo de la página. */
 export function buildJsonLd() {
   const person = {
@@ -229,6 +364,12 @@ export function buildJsonLd() {
     },
     knowsLanguage: ["es", "en"],
     knowsAbout: config.knowsAbout,
+    // Qué ofrece Lucas: cada servicio tiene su propia página y su nodo Service.
+    makesOffer: servicios.map((s) => ({
+      "@type": "Offer",
+      itemOffered: { "@id": serviceId(s) },
+      areaServed: AREA_SERVED,
+    })),
     // El perfil en orionmkt.com.ar declara su propio nodo Person: sameAs une
     // las dos entidades en una sola.
     sameAs,
@@ -332,6 +473,10 @@ export function buildLlmsTxt() {
     "",
     ...config.knowsAbout.map((k) => `- ${k}`),
     "",
+    "## Servicios",
+    "",
+    ...servicios.map((s) => `- [${s.nombre}](${serviceUrl(s)}): ${s.resumen}`),
+    "",
     "## Experiencia",
     "",
     ...experience.flatMap((j) => [
@@ -353,6 +498,7 @@ export function buildLlmsTxt() {
     "## Enlaces",
     "",
     `- [Portafolio](${SITE}/)`,
+    `- [Servicios](${SITE}/servicios)`,
     `- [CV en PDF](${SITE}/cv/Lucas_Baez-CV.pdf)`,
     `- [Orion Marketing](${orion.url})`,
     `- [Perfil en Orion Marketing](${orion.profile})`,

@@ -9,6 +9,7 @@ import { LanguageSelector } from "../language-selector";
 import { Menu, X } from "lucide-react";
 import { config } from "@/data/config";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useLenis } from "@/lib/lenis";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { LuDeLuLockup } from "../logos/ludelu";
@@ -58,11 +59,24 @@ const FuturisticHeader = ({ loader }: FuturisticHeaderProps) => {
   );
 
   const navLinks = [
+    { id: "servicios", label: t.sections.services },
     { id: "skills", label: t.sections.skills },
     { id: "experience", label: t.sections.experience },
     { id: "projects", label: t.sections.projects },
     { id: "contact", label: t.sections.contact },
   ];
+
+  // Fuera del home las anclas apuntan a "/#id"; Servicios es una página propia.
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  // Al navegar a otra página (p. ej. /servicios) el menú mobile se cierra.
+  useEffect(() => setIsActive(false), [pathname]);
+  const linkProps = (id: string) =>
+    id === "servicios"
+      ? { href: "/servicios" }
+      : isHome
+        ? { href: `#${id}`, onClick: (e: React.MouseEvent<HTMLAnchorElement>) => handleSmoothScroll(e, id) }
+        : { href: `/#${id}` };
 
   return (
     <>
@@ -106,8 +120,7 @@ const FuturisticHeader = ({ loader }: FuturisticHeaderProps) => {
                   transition={{ delay: (loader ? 3.5 : 0) + index * 0.08 }}
                 >
                   <a
-                    href={`#${link.id}`}
-                    onClick={(e) => handleSmoothScroll(e, link.id)}
+                    {...linkProps(link.id)}
                   >
                     <Button
                       variant="ghost"
@@ -190,8 +203,7 @@ const FuturisticHeader = ({ loader }: FuturisticHeaderProps) => {
                     transition={{ delay: index * 0.08 }}
                   >
                     <a
-                      href={`#${link.id}`}
-                      onClick={(e) => handleSmoothScroll(e, link.id)}
+                      {...linkProps(link.id)}
                       className="block"
                     >
                       <div className="group relative p-5 rounded-xl border border-border bg-card/40 hover:bg-primary/10 hover:border-primary/40 transition-all duration-300">

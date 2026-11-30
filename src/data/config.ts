@@ -10,7 +10,7 @@
 const ORION_URL = "https://www.orionmkt.com.ar";
 
 const config = {
-  title: "Lucas Damian Baez (Lucas Baez) · Desarrollador Full Stack y CEO de Orion Marketing",
+  title: "Lucas Baez · Desarrollador web full stack en Buenos Aires y CEO de Orion Marketing",
   description: {
     long: "Lucas Damian Baez (Lucas Baez, LuDeLu) es desarrollador web full stack y dueño, fundador y CEO de Orion Marketing, agencia argentina de marketing, desarrollo de software e infraestructura IT. Portafolio con proyectos, experiencia, stack técnico (React, Next.js, Node.js, TypeScript) y contacto. Buenos Aires, Argentina.",
     short:
@@ -33,6 +33,17 @@ const config = {
     "desarrollador full stack Argentina",
     "desarrollador web Buenos Aires",
     "desarrollo de software a medida",
+    "desarrollador web Argentina",
+    "programador web Buenos Aires",
+    "desarrollo de páginas web Buenos Aires",
+    "diseño web Buenos Aires",
+    "landing pages",
+    "desarrollo de tiendas online",
+    "desarrollo de aplicaciones web",
+    "SEO técnico",
+    "GEO posicionamiento en IA",
+    "desarrollador Next.js Argentina",
+    "desarrollador React Buenos Aires",
     "React",
     "Next.js",
     "Node.js",
